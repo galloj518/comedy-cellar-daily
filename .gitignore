@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+
+comedycellar_today.json
+lineup_page.html
+
+comedy_cellar_lineups_*.json
+comedy_cellar_lineups_*.md
+comedy_cellar_notable_people_*.json
+comedy_cellar_notable_people_*.md
+comedy_cellar_readable_*.md
+comedy_cellar_archive.csv
+comedy_cellar_archive.json

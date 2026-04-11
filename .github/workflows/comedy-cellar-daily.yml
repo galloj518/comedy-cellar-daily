@@ -1,0 +1,37 @@
+name: Comedy Cellar Daily
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 12 * * *"
+
+jobs:
+  scrape-and-email:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run scraper and email report
+        env:
+          GMAIL_USERNAME: ${{ secrets.GMAIL_USERNAME }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          REPORT_TO: ${{ secrets.REPORT_TO }}
+        run: python email_comedy_cellar_report.py
+
+      - name: Upload generated reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: comedy-cellar-report
+          path: |
+            comedy_cellar_lineups_latest.json
+            comedy_cellar_lineups_latest.md
+            comedy_cellar_notable_people_latest.json
+            comedy_cellar_notable_people_latest.md
+            comedy_cellar_readable_latest.md
