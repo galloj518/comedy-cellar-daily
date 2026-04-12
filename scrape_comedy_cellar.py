@@ -301,7 +301,46 @@ KEYWORD_SCORES = [
     ("brett goldstein", 8, "Brett Goldstein"),
     ("godfrey", 7, "Godfrey"),
     ("chappelle", 6, "Chappelle"),
+    ("tiktok", 8, "TikTok"),
 ]
+
+CELEBRITY_OVERRIDES = {
+    "Colin Quinn": {"score": 18, "tag": "Celebrity"},
+    "Dave Attell": {"score": 18, "tag": "Celebrity"},
+    "Judah Friedlander": {"score": 18, "tag": "Celebrity"},
+    "Mark Normand": {"score": 18, "tag": "Celebrity"},
+    "Neal Brennan": {"score": 18, "tag": "Celebrity"},
+}
+
+ACTOR_OVERRIDES = {
+    "Ashley Austin Morris": {"score": 14, "tag": "Actor"},
+    "Ben Bailey": {"score": 16, "tag": "Actor"},
+    "Brett Goldstein": {"score": 30, "tag": "Actor"},
+    "Judah Friedlander": {"score": 14, "tag": "Actor"},
+    "Rachel Feinstein": {"score": 12, "tag": "Actor"},
+}
+
+SNL_OVERRIDES = {
+    "Alex English": {"score": 10, "tag": "SNL"},
+    "Chris Redd": {"score": 20, "tag": "SNL"},
+    "Colin Quinn": {"score": 14, "tag": "SNL"},
+    "Dean Edwards": {"score": 12, "tag": "SNL"},
+    "Jon Rudnitsky": {"score": 14, "tag": "SNL"},
+    "Kam Patterson": {"score": 14, "tag": "SNL"},
+    "Maddie Wiener": {"score": 12, "tag": "SNL"},
+    "Molly Kearney": {"score": 14, "tag": "SNL"},
+}
+
+TIKTOK_OVERRIDES = {
+    "Adam Gilbert": {"score": 10, "tag": "TikTok"},
+    "Ashley Austin Morris": {"score": 8, "tag": "TikTok"},
+    "Casey Balsham": {"score": 10, "tag": "TikTok"},
+    "Kam Patterson": {"score": 12, "tag": "TikTok"},
+    "Lucas Zelnick": {"score": 12, "tag": "TikTok"},
+    "Maddy Kelly": {"score": 10, "tag": "TikTok"},
+    "Mia Jackson": {"score": 8, "tag": "TikTok"},
+    "Petey DeAbreu": {"score": 10, "tag": "TikTok"},
+}
 
 INSTAGRAM_DATA = {
     "Chris Redd": {
@@ -428,6 +467,16 @@ def score_performer(name: str, credits: str) -> tuple[int, set[str]]:
         score += 3
     if "special" in haystack:
         score += 2
+    for override_map in (
+        CELEBRITY_OVERRIDES,
+        ACTOR_OVERRIDES,
+        SNL_OVERRIDES,
+        TIKTOK_OVERRIDES,
+    ):
+        override = override_map.get(name)
+        if override:
+            score += override["score"]
+            tags.add(override["tag"])
     return score, tags
 
 
@@ -487,6 +536,9 @@ def render_readable_markdown(output: dict, notable: dict) -> str:
     range_start = output["available_dates"][0]
     range_end = output["available_dates"][-1]
     snl_people = [person for person in notable["notable_people"] if "SNL" in person["tags"]]
+    actor_people = [person for person in notable["notable_people"] if "Actor" in person["tags"]]
+    celebrity_people = [person for person in notable["notable_people"] if "Celebrity" in person["tags"]]
+    tiktok_people = [person for person in notable["notable_people"] if "TikTok" in person["tags"]]
     lines = [
         "# Comedy Cellar New York",
         "",
@@ -498,6 +550,18 @@ def render_readable_markdown(output: dict, notable: dict) -> str:
         "## SNL Cast Members Performing",
         "",
         render_snl_section(snl_people, range_start, range_end),
+        "",
+        "## Actors Performing",
+        "",
+        render_category_section(actor_people, range_start, range_end, "actor"),
+        "",
+        "## Celebrity Performers",
+        "",
+        render_category_section(celebrity_people, range_start, range_end, "celebrity"),
+        "",
+        "## TikTok-Famous Performers",
+        "",
+        render_category_section(tiktok_people, range_start, range_end, "TikTok"),
         "",
         "This version is optimized for deciding what to see quickly. Notable names are labeled inline.",
         "",
@@ -584,8 +648,17 @@ def render_snl_section(snl_people: list[dict], range_start: str, range_end: str)
     if not snl_people:
         return f"No SNL-linked performers were identified in the {range_start} to {range_end} lineup."
 
+    return render_category_section(snl_people, range_start, range_end, "SNL")
+
+
+def render_category_section(
+    people: list[dict], range_start: str, range_end: str, label: str
+) -> str:
+    if not people:
+        return f"No {label}-linked performers were identified in the {range_start} to {range_end} lineup."
+
     lines = []
-    for person in snl_people:
+    for person in people:
         unique_dates = []
         seen = set()
         for appearance in person["appearances"]:
