@@ -24,12 +24,12 @@ def build_subject(body: str) -> str:
 
 
 def main() -> int:
-    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
-    smtp_port = int(os.getenv("SMTP_PORT", "465"))
-    smtp_username = require_env("SMTP_USERNAME")
-    smtp_password = require_env("SMTP_PASSWORD")
-    email_to = require_env("EMAIL_TO")
-    email_from = os.getenv("EMAIL_FROM", smtp_username)
+    smtp_host = "smtp.gmail.com"
+    smtp_port = 465
+    smtp_username = require_env("GMAIL_USERNAME")
+    smtp_password = require_env("GMAIL_APP_PASSWORD")
+    email_to = require_env("REPORT_TO")
+    email_from = smtp_username
 
     if not DIGEST_PATH.exists():
         raise RuntimeError(f"Digest file not found: {DIGEST_PATH}")

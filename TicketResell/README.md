@@ -144,9 +144,6 @@ That is:
 
 Required GitHub repository secrets:
 
-- `SMTP_HOST`
-- `SMTP_PORT`
-- `SMTP_USERNAME`
-- `SMTP_PASSWORD`
-- `EMAIL_TO`
-- `EMAIL_FROM`
+- `GMAIL_USERNAME`
+- `GMAIL_APP_PASSWORD`
+- `REPORT_TO`
