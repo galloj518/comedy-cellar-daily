@@ -1,12 +1,15 @@
 # GitHub Actions Setup
 
-This project is ready to run daily in GitHub Actions and email the report through Gmail.
+This project is ready to run daily in GitHub Actions and email reports through Gmail.
 
 ## Files
 
 - `scrape_comedy_cellar.py`
 - `email_comedy_cellar_report.py`
 - `.github/workflows/comedy-cellar-daily.yml`
+- `scan_jersey_sales.py`
+- `email_jersey_sale_report.py`
+- `.github/workflows/jersey-sale-daily.yml`
 
 ## GitHub Secrets
 
@@ -19,6 +22,9 @@ Add these repository secrets in GitHub:
 - `REPORT_TO`
   - The destination email address
   - You can set this to the same Gmail address if you want the report sent to yourself
+- `JERSEY_REPORT_TO`
+  - Optional dedicated destination for the jersey-sale email
+  - If this is not set, the jersey workflow falls back to `REPORT_TO`
 
 ## Gmail App Password
 
@@ -32,7 +38,7 @@ To create this:
 
 ## Schedule
 
-The workflow is set to run daily at `12:00 UTC`.
+The current daily workflows are both set to run at `12:00 UTC`.
 
 That is:
 
@@ -46,3 +52,4 @@ You can also run it manually from the GitHub Actions tab with `workflow_dispatch
 - GitHub Actions only works after this folder is pushed into a GitHub repository.
 - The workflow uploads the generated report files as artifacts after each run.
 - The latest email content is built from `comedy_cellar_readable_latest.md`.
+- The jersey scanner writes `jersey_sale_report_latest.json` and `jersey_sale_report_latest.md`.

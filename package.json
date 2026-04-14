@@ -1,0 +1,24 @@
+{
+  "name": "newyork",
+  "version": "1.0.0",
+  "description": "This repository now includes a few small experiments and automations, including a daily jersey-sale scanner for AC Milan and USMNT shirts.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/galloj518/comedy-cellar-daily.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/galloj518/comedy-cellar-daily/issues"
+  },
+  "homepage": "https://github.com/galloj518/comedy-cellar-daily#readme",
+  "dependencies": {
+    "playwright": "^1.59.1"
+  }
+}

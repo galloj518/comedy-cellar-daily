@@ -1,60 +1,59 @@
-# Invoice Nudge
+# NewYork Scratchpad
 
-Invoice Nudge is a simple product MVP for a much better money-making niche than the original comedy experiment.
+This repository now includes a few small experiments and automations, including a daily jersey-sale scanner for AC Milan and USMNT shirts.
 
-## Product
+## Jersey Sale Scanner
 
-Invoice Nudge helps small businesses get paid faster by showing:
+The scanner checks a handful of major sellers each day and writes both JSON and Markdown reports showing:
 
-- which invoices are overdue
-- which accounts need a follow-up today
-- how much cash is currently at risk
-- what reminder email to send
+- which AC Milan jerseys appear to be on sale
+- which USMNT jerseys appear to be on sale
+- which sellers were checked successfully
+- which sellers failed because markup changed or a site blocked the fetch
 
-This repo now contains a polished static demo in [index.html](C:\Users\gallo\NewYork\index.html) with sample invoice data and follow-up email generation.
+Current seller list:
 
-## Who should buy it
+- PUMA
+- Fanatics
+- AC Milan Store
+- U.S. Soccer Store
 
-- freelancers
-- agencies
-- consultants
-- bookkeepers
-- home-service businesses
-- local operators with slow-paying clients
-
-## Why this is easier to sell
-
-- The pain is obvious and frequent.
-- A single recovered invoice can justify the price.
-- Buyers understand the problem without education.
-- You can sell a manual or semi-manual version before building integrations.
-
-## Pricing ideas
-
-- $29/month for solo operators
-- $79/month for agencies
-- $199 setup plus $99/month for done-with-you onboarding
-
-## How to run
-
-Serve the folder locally:
+### Local run
 
 ```powershell
-python -m http.server 8000
+python scan_jersey_sales.py
 ```
 
-Then open:
+This writes:
 
-[http://localhost:8000/index.html](http://localhost:8000/index.html)
+- `jersey_sale_report_latest.json`
+- `jersey_sale_report_latest.md`
+- date-stamped copies for the current UTC day
 
-## Best next upgrades
+### Daily email run
 
-1. Add CSV upload for real invoice exports.
-2. Add QuickBooks and Xero import.
-3. Add Gmail or Outlook sending.
-4. Add daily reminder automation.
-5. Add Stripe payment links inside reminders.
+```powershell
+python email_jersey_sale_report.py
+```
 
-## First-sales script
+Required environment variables:
 
-"Invoice Nudge helps small businesses recover overdue cash without awkward manual follow-ups."
+- `GMAIL_USERNAME`
+- `GMAIL_APP_PASSWORD`
+
+Optional destination variables:
+
+- `JERSEY_REPORT_TO`
+- `REPORT_TO`
+
+`JERSEY_REPORT_TO` takes priority. If neither destination variable is set, the email is sent to `GMAIL_USERNAME`.
+
+## GitHub Actions
+
+The daily workflow lives in [.github/workflows/jersey-sale-daily.yml](C:\Users\gallo\NewYork\.github\workflows\jersey-sale-daily.yml) and runs at `12:00 UTC` every day, plus manual runs through `workflow_dispatch`.
+
+To enable email delivery in GitHub Actions, add these repository secrets:
+
+- `GMAIL_USERNAME`
+- `GMAIL_APP_PASSWORD`
+- `JERSEY_REPORT_TO` or `REPORT_TO`
