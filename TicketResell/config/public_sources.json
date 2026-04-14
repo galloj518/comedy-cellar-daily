@@ -1,0 +1,86 @@
+{
+  "sources": [
+    {
+      "id": "msg-sabrina-public",
+      "name": "Madison Square Garden Event Page",
+      "location": "data/fixtures/msg_sabrina.html",
+      "source_type": "official venue page",
+      "borough": "Manhattan",
+      "venue": "Madison Square Garden",
+      "defaults": {
+        "artist": "Sabrina Carpenter",
+        "event_name": "Sabrina Carpenter Arena Night",
+        "event_date": "2026-07-11",
+        "face_value": 149,
+        "current_market_price": 289,
+        "venue_capacity": 19800,
+        "artist_popularity": 95,
+        "social_buzz": 97,
+        "scarcity": 80,
+        "listing_velocity": 79,
+        "source_reliability": 82,
+        "market_depth": 88,
+        "action_items": [
+          "Enroll the buyer in the American Express presale flow before the on-sale window.",
+          "Confirm the MSG event page is bookmarked and payment details are ready.",
+          "Monitor the official page 15 minutes before the presale start."
+        ],
+        "notes": "Official venue listing with public onsale and cardholder presale language."
+      }
+    },
+    {
+      "id": "mirage-fred-public",
+      "name": "Brooklyn Mirage Event Page",
+      "location": "data/fixtures/mirage_fred.html",
+      "source_type": "official venue page",
+      "borough": "Brooklyn",
+      "venue": "Brooklyn Mirage",
+      "defaults": {
+        "artist": "Fred again..",
+        "event_name": "Fred again.. Live",
+        "event_date": "2026-05-22",
+        "face_value": 99,
+        "current_market_price": 210,
+        "venue_capacity": 6300,
+        "artist_popularity": 91,
+        "social_buzz": 94,
+        "scarcity": 87,
+        "listing_velocity": 85,
+        "source_reliability": 78,
+        "market_depth": 80,
+        "action_items": [
+          "Join or verify access to the artist mailing list before the presale.",
+          "Open the venue page and artist page ahead of time to compare entry points.",
+          "Be ready 10 minutes early because smaller-room inventory can disappear fast."
+        ],
+        "notes": "Official venue listing with artist presale details."
+      }
+    },
+    {
+      "id": "illustrative-crownharbor-public",
+      "name": "Illustrative Arena Event Page",
+      "location": "data/fixtures/crownharbor_lunasol.html",
+      "source_type": "illustrative sample",
+      "borough": "Brooklyn",
+      "venue": "Crown Harbor Arena",
+      "defaults": {
+        "artist": "Luna Sol",
+        "event_name": "Luna Sol Summer Stadium Night",
+        "event_date": "2026-06-18",
+        "face_value": 189,
+        "current_market_price": 355,
+        "venue_capacity": 19000,
+        "artist_popularity": 96,
+        "social_buzz": 98,
+        "scarcity": 84,
+        "listing_velocity": 83,
+        "source_reliability": 60,
+        "market_depth": 86,
+        "action_items": [
+          "Illustrative sample only: replace this with real buyer instructions before using operationally."
+        ],
+        "notes": "Illustrative sample page used for local parser testing only."
+      }
+    }
+  ]
+}

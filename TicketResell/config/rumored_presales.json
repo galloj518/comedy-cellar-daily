@@ -1,0 +1,76 @@
+{
+  "signals": [
+    {
+      "id": "reddit-fred-2026-04-12",
+      "status": "rumored",
+      "artist": "Fred again..",
+      "event_name": "Fred again.. Live",
+      "venue": "Brooklyn Mirage",
+      "borough": "Brooklyn",
+      "event_date": "2026-05-22",
+      "presale_date": "2026-04-16",
+      "presale_label": "artist presale",
+      "source_kind": "reddit",
+      "source_name": "r/avesnyc mention",
+      "source_url": "https://www.reddit.com/r/avesNYC/",
+      "verified_by_source_name": null,
+      "verification_url": null,
+      "verification_confidence": "low",
+      "first_seen_date": "2026-04-12",
+      "last_checked_date": "2026-04-12",
+      "action_items": [
+        "Watch for an official artist mailing-list signup or announcement page.",
+        "Save the venue event URL and check it again later today."
+      ],
+      "notes": "Community chatter suggested artist presale midweek."
+    },
+    {
+      "id": "manual-sabrina-2026-04-12",
+      "status": "rumored",
+      "artist": "Sabrina Carpenter",
+      "event_name": "Sabrina Carpenter Arena Night",
+      "venue": "Madison Square Garden",
+      "borough": "Manhattan",
+      "event_date": "2026-07-11",
+      "presale_date": "2026-04-19",
+      "presale_label": "american express presale",
+      "source_kind": "manual",
+      "source_name": "operator note",
+      "source_url": "",
+      "verified_by_source_name": null,
+      "verification_url": null,
+      "verification_confidence": "low",
+      "first_seen_date": "2026-04-12",
+      "last_checked_date": "2026-04-12",
+      "action_items": [
+        "Confirm the buyer has the required Amex card access if this presale is real.",
+        "Verify the official MSG event page before committing capital."
+      ],
+      "notes": "Internal note from venue watcher."
+    },
+    {
+      "id": "reddit-johnsummit-2026-04-12",
+      "status": "rumored",
+      "artist": "John Summit",
+      "event_name": "John Summit Block Party",
+      "venue": "Brooklyn Navy Yard",
+      "borough": "Brooklyn",
+      "event_date": "2026-05-29",
+      "presale_date": "2026-04-20",
+      "presale_label": "presale rumored",
+      "source_kind": "reddit",
+      "source_name": "r/avesnyc thread",
+      "source_url": "https://www.reddit.com/r/avesNYC/",
+      "verified_by_source_name": null,
+      "verification_url": null,
+      "verification_confidence": "low",
+      "first_seen_date": "2026-04-12",
+      "last_checked_date": "2026-04-12",
+      "action_items": [
+        "Look for a Brooklyn Navy Yard or promoter signup page.",
+        "Check the artist and venue channels twice before the rumored presale date."
+      ],
+      "notes": "Needs official confirmation."
+    }
+  ]
+}

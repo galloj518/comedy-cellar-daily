@@ -1,0 +1,350 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from urllib.parse import parse_qs
+from wsgiref.simple_server import make_server
+
+from ticketresell.database import (
+    fetch_latest_run_bundle,
+    fetch_opportunities_for_run,
+    fetch_portfolio_for_run,
+    fetch_presale_signals,
+    fetch_run_history,
+)
+
+
+BASE_DIR = Path(__file__).resolve().parent
+DB_PATH = BASE_DIR / "data" / "ticketresell.db"
+
+
+def app(environ, start_response):
+    path = environ.get("PATH_INFO", "/")
+    query = parse_qs(environ.get("QUERY_STRING", ""))
+
+    if path == "/api/summary":
+        bundle = fetch_latest_run_bundle(DB_PATH)
+        return json_response(start_response, bundle or {"run": None, "opportunities": [], "portfolio": []})
+
+    if path == "/api/signals":
+        return json_response(start_response, {"signals": fetch_presale_signals(DB_PATH)})
+
+    if path == "/api/history":
+        return json_response(start_response, {"runs": fetch_run_history(DB_PATH, limit=20)})
+
+    if path == "/api/run":
+        run_id = int(query.get("id", ["0"])[0])
+        return json_response(
+            start_response,
+            {
+                "run_id": run_id,
+                "opportunities": fetch_opportunities_for_run(DB_PATH, run_id=run_id),
+                "portfolio": fetch_portfolio_for_run(DB_PATH, run_id=run_id),
+            },
+        )
+
+    if path == "/" or path == "/index.html":
+        start_response("200 OK", [("Content-Type", "text/html; charset=utf-8")])
+        return [render_html().encode("utf-8")]
+
+    start_response("404 Not Found", [("Content-Type", "text/plain; charset=utf-8")])
+    return [b"Not found"]
+
+
+def json_response(start_response, payload: dict):
+    body = json.dumps(payload).encode("utf-8")
+    start_response("200 OK", [("Content-Type", "application/json; charset=utf-8")])
+    return [body]
+
+
+def render_html() -> str:
+    return """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TicketResell Console</title>
+  <style>
+    :root {
+      --bg: #09101c;
+      --panel: #11182a;
+      --panel-2: #18233b;
+      --text: #eef4ff;
+      --muted: #aab8d4;
+      --accent: #74f2ce;
+      --accent-2: #ffd166;
+      --border: rgba(255,255,255,0.08);
+      --danger: #ff8f8f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #09101c 0%, #0d1423 100%);
+    }
+    .shell { width: min(1380px, calc(100% - 24px)); margin: 0 auto; padding: 24px 0 48px; }
+    .hero, .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+    }
+    .hero p, .muted { color: var(--muted); line-height: 1.6; }
+    .eyebrow { color: var(--accent-2); text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; margin: 0 0 10px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(2.2rem, 5vw, 4rem); }
+    .stats, .grid, .subgrid { display: grid; gap: 16px; }
+    .stats { margin-top: 18px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .stat { background: var(--panel-2); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+    .label { color: var(--accent-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; }
+    .value { display: block; margin-top: 8px; font-size: 1.5rem; }
+    .grid { margin-top: 20px; grid-template-columns: 1.3fr 0.7fr; }
+    .subgrid { grid-template-columns: 1fr; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--accent-2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+    td { color: var(--muted); }
+    .strong { color: var(--text); font-weight: 700; }
+    .pill { display: inline-block; padding: 6px 8px; border-radius: 999px; margin: 2px 4px 2px 0; font-size: 12px; background: rgba(116,242,206,0.14); color: var(--text); }
+    .pill.rumored { background: rgba(255, 209, 102, 0.14); }
+    .pill.verified { background: rgba(116,242,206,0.14); }
+    .pill.expired, .pill.risk { background: rgba(255,143,143,0.14); }
+    .section-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .meta { color: var(--muted); font-size: 0.95rem; }
+    .empty { color: var(--muted); padding: 12px 0; }
+    @media (max-width: 980px) {
+      .stats, .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <p class="eyebrow">TicketResell</p>
+      <h1>Presales, opportunities, and portfolio decisions in one console</h1>
+      <p class="muted">This local app reads the SQLite store generated by `python manage.py sync` and gives you one place to monitor rumors, verified presales, latest rankings, and run history.</p>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <div class="section-title">
+          <div>
+            <p class="eyebrow">Latest Run</p>
+            <h2>Opportunity board</h2>
+          </div>
+          <div class="meta" id="run-meta"></div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Buy / List</th>
+              <th>Sell-through</th>
+              <th>Scenario</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="opps-body"></tbody>
+        </table>
+      </article>
+
+      <div class="subgrid">
+        <article class="panel">
+          <p class="eyebrow">Presales</p>
+          <h2>Rumored vs verified</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Signal</th>
+                <th>Status</th>
+                <th>When</th>
+              </tr>
+            </thead>
+            <tbody id="signals-body"></tbody>
+          </table>
+        </article>
+        <article class="panel">
+          <p class="eyebrow">Portfolio</p>
+          <h2>Suggested positions</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Position</th>
+                <th>Capital</th>
+                <th>Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="portfolio-body"></tbody>
+          </table>
+        </article>
+        <article class="panel">
+          <p class="eyebrow">Runs</p>
+          <h2>Sync history</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Run</th>
+                <th>When</th>
+                <th>Metadata</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </article>
+      </div>
+    </section>
+  </div>
+  <script>
+    Promise.all([
+      fetch('/api/summary').then(r => r.json()),
+      fetch('/api/signals').then(r => r.json()),
+      fetch('/api/history').then(r => r.json())
+    ]).then(([summary, signalsPayload, historyPayload]) => {
+      renderStats(summary);
+      renderSummary(summary);
+      renderSignals(signalsPayload.signals || []);
+      renderHistory(historyPayload.runs || []);
+    });
+
+    function renderStats(summary) {
+      const run = summary.run || {};
+      const opportunities = summary.opportunities || [];
+      const portfolio = summary.portfolio || [];
+      const capital = portfolio.reduce((sum, item) => sum + Number(item.capital_committed || 0), 0);
+      const revenue = portfolio.reduce((sum, item) => sum + Number(item.expected_revenue || 0), 0);
+      const stats = [
+        ['Latest run', run.id || '--'],
+        ['Opportunities', opportunities.length],
+        ['Portfolio capital', money(capital)],
+        ['Expected revenue', money(revenue)]
+      ];
+      document.querySelector('#stats').innerHTML = stats.map(([label, value]) => `
+        <article class="stat"><span class="label">${label}</span><strong class="value">${value}</strong></article>
+      `).join('');
+    }
+
+    function renderSummary(summary) {
+      const run = summary.run;
+      const opportunities = summary.opportunities || [];
+      const portfolio = summary.portfolio || [];
+      document.querySelector('#run-meta').textContent = run ? `Run ${run.id} • ${run.generated_at || run.created_at}` : 'No sync yet';
+
+      const oppsBody = document.querySelector('#opps-body');
+      if (opportunities.length === 0) {
+        oppsBody.innerHTML = `<tr><td colspan="5" class="empty">Run python manage.py sync to populate opportunities.</td></tr>`;
+      } else {
+        oppsBody.innerHTML = opportunities.map((event) => `
+          <tr>
+            <td>
+              <div class="strong">${event.artist}</div>
+              <div>${event.venue}</div>
+              <div>${event.event_date}</div>
+            </td>
+            <td>
+              <div>Buy <= <span class="strong">${money(event.max_buy_price)}</span></div>
+              <div>List <span class="strong">${money(event.recommended_listing_price)}</span></div>
+            </td>
+            <td>
+              <div>${Math.round(event.sale_probability * 100)}% • ${event.sell_through_band}</div>
+              <div>Conviction ${event.conviction_score}</div>
+            </td>
+            <td>
+              <div>Quick ${money(event.quick_sale_listing_price)}</div>
+              <div>Base ${money(event.base_market_price)}</div>
+              <div>Bull ${money(event.bull_market_price)}</div>
+            </td>
+            <td>
+              <div>${event.recommendation}</div>
+              <div>${renderRiskPills(event.risk_flags || [])}</div>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      const portfolioBody = document.querySelector('#portfolio-body');
+      if (portfolio.length === 0) {
+        portfolioBody.innerHTML = `<tr><td colspan="3" class="empty">No suggested positions yet.</td></tr>`;
+      } else {
+        portfolioBody.innerHTML = portfolio.map((item) => `
+          <tr>
+            <td>
+              <div class="strong">${item.artist}</div>
+              <div>${item.tickets} ticket(s) | ${item.confidence_band}</div>
+            </td>
+            <td>${money(item.capital_committed)}</td>
+            <td>${money(item.expected_revenue)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderSignals(signals) {
+      const body = document.querySelector('#signals-body');
+      if (signals.length === 0) {
+        body.innerHTML = `<tr><td colspan="3" class="empty">No presale signals tracked yet.</td></tr>`;
+        return;
+      }
+      body.innerHTML = signals.map((signal) => `
+        <tr>
+          <td>
+            <div class="strong">${signal.artist}</div>
+            <div>${signal.venue}</div>
+            <div>${signal.source_kind} | ${signal.source_name}</div>
+          </td>
+          <td>
+            <span class="pill ${signal.status}">${signal.status}</span>
+            <div>${signal.verified_by_source_name || 'Unverified'}</div>
+          </td>
+          <td>
+            <div>${signal.presale_label}</div>
+            <div>${signal.presale_date}</div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderHistory(runs) {
+      const body = document.querySelector('#history-body');
+      if (runs.length === 0) {
+        body.innerHTML = `<tr><td colspan="3" class="empty">No run history yet.</td></tr>`;
+        return;
+      }
+      body.innerHTML = runs.map((run) => `
+        <tr>
+          <td><span class="strong">Run ${run.id}</span><div>${run.run_type}</div></td>
+          <td>${run.generated_at || run.created_at}</td>
+          <td>signals ${run.metadata.signal_count || 0} • discoveries ${run.metadata.discovery_count || 0}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRiskPills(flags) {
+      if (!flags.length) return '<span class="pill">None</span>';
+      return flags.map((flag) => `<span class="pill risk">${flag}</span>`).join('');
+    }
+
+    function money(value) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(Number(value || 0));
+    }
+  </script>
+</body>
+</html>"""
+
+
+def main() -> int:
+    host = "127.0.0.1"
+    port = 8080
+    with make_server(host, port, app) as server:
+        print(f"TicketResell app running at http://{host}:{port}")
+        server.serve_forever()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

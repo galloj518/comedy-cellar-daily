@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice Nudge | Get Paid Faster</title>
+  <meta
+    name="description"
+    content="Invoice Nudge is a lightweight cash-flow assistant that helps freelancers and small businesses chase unpaid invoices with less awkwardness and better timing."
+  >
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-orb bg-orb-left"></div>
+  <div class="bg-orb bg-orb-right"></div>
+
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Sellable Product MVP</p>
+        <h1>Invoice Nudge</h1>
+        <p class="hero-text">
+          A cash-flow assistant for freelancers, agencies, and small service businesses that
+          tells them who to follow up with today, how much money is at risk, and what email to send.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#dashboard">Open demo dashboard</a>
+          <a class="button button-secondary" href="#pricing">View pricing</a>
+        </div>
+        <div class="hero-stats">
+          <article class="stat-card">
+            <span class="stat-label">Cash at risk</span>
+            <strong class="stat-value" id="cash-risk">$0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Invoices overdue</span>
+            <strong class="stat-value" id="overdue-count">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Follow-ups due today</span>
+            <strong class="stat-value" id="followup-count">0</strong>
+          </article>
+        </div>
+      </div>
+
+      <aside class="hero-panel">
+        <div class="hero-panel-card">
+          <p class="eyebrow">Why buyers care</p>
+          <ul class="signal-list">
+            <li>Late invoices create immediate cash pain.</li>
+            <li>Small businesses hate writing awkward reminders.</li>
+            <li>The ROI is obvious in a single recovered invoice.</li>
+            <li>You can sell it before building logins or payments.</li>
+          </ul>
+        </div>
+      </aside>
+    </header>
+
+    <main>
+      <section class="section" id="dashboard">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Live Demo</p>
+            <h2>Who needs a nudge today?</h2>
+          </div>
+          <p class="section-copy">
+            This MVP uses sample invoices so you can demo the workflow instantly. It scores urgency,
+            drafts follow-up emails, and surfaces cash at risk in one screen.
+          </p>
+        </div>
+
+        <div class="controls">
+          <label class="control">
+            <span>Filter</span>
+            <select id="filter-select">
+              <option value="all">All open invoices</option>
+              <option value="due">Due soon</option>
+              <option value="overdue">Overdue</option>
+              <option value="today">Needs follow-up today</option>
+            </select>
+          </label>
+          <label class="control">
+            <span>Tone</span>
+            <select id="tone-select">
+              <option value="warm">Warm</option>
+              <option value="firm">Firm</option>
+              <option value="direct">Direct</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="summary-strip">
+          <article class="summary-card">
+            <span class="summary-label">Top priority</span>
+            <strong id="top-priority">--</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Largest overdue</span>
+            <strong id="largest-overdue">--</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Average days late</span>
+            <strong id="average-late">--</strong>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="invoice-list-panel">
+            <div class="panel-heading">
+              <h3>Open invoices</h3>
+              <span id="invoice-count" class="panel-kicker">0 records</span>
+            </div>
+            <div id="invoice-list" class="invoice-list"></div>
+          </section>
+
+          <section class="draft-panel">
+            <div class="panel-heading">
+              <h3>Suggested follow-up</h3>
+              <span class="panel-kicker">Ready to send</span>
+            </div>
+            <div class="draft-card">
+              <p class="draft-label">Subject</p>
+              <p id="draft-subject" class="draft-subject">Select an invoice</p>
+              <p class="draft-label">Email</p>
+              <pre id="draft-body" class="draft-body">Pick an invoice from the left to generate a follow-up.</pre>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="section split-section">
+        <div>
+          <p class="eyebrow">What You Sell</p>
+          <h2>Simple workflow, obvious value</h2>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <h3>Priority scoring</h3>
+              <p>Ranks invoices by amount, lateness, and follow-up timing so users know where to act first.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Email drafting</h3>
+              <p>Generates warm, firm, or direct reminders so users stop procrastinating on collections.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Cash visibility</h3>
+              <p>Turns unpaid invoices into a clear "cash at risk" number that feels urgent and useful.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Manual-first sales</h3>
+              <p>Sell this as a hosted dashboard or concierge service before you build integrations.</p>
+            </article>
+          </div>
+        </div>
+
+        <aside class="playbook-card">
+          <p class="eyebrow">Fast path to money</p>
+          <h3>How to sell this first</h3>
+          <ol class="playbook-list">
+            <li>Target freelancers, micro-agencies, bookkeepers, and home-service operators.</li>
+            <li>Offer a weekly "collections cockpit" for $29 to $99 per month.</li>
+            <li>Close the first customers manually with Stripe payment links and email onboarding.</li>
+            <li>Only add QuickBooks, Gmail, and reminders after someone pays.</li>
+          </ol>
+        </aside>
+      </section>
+
+      <section class="section" id="pricing">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Pricing</p>
+            <h2>Three easy offers</h2>
+          </div>
+          <p class="section-copy">
+            Price it against recovered cash, not software complexity.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="pricing-card">
+            <p class="price-tag">Starter</p>
+            <h3>Solo operator</h3>
+            <p class="price">$29/mo</p>
+            <p>Manual invoice upload, urgency scoring, and reminder drafts for freelancers and consultants.</p>
+          </article>
+          <article class="pricing-card featured">
+            <p class="price-tag">Best first offer</p>
+            <h3>Agency cash desk</h3>
+            <p class="price">$79/mo</p>
+            <p>Shared collections dashboard for agencies and small studios with weekly review workflows.</p>
+          </article>
+          <article class="pricing-card">
+            <p class="price-tag">Service business</p>
+            <h3>Done-with-you setup</h3>
+            <p class="price">$199 setup + $99/mo</p>
+            <p>White-glove onboarding for bookkeepers and local businesses that need a collections system fast.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="invoice-template">
+    <article class="invoice-card">
+      <div class="invoice-top">
+        <div>
+          <p class="invoice-client"></p>
+          <p class="invoice-meta"></p>
+        </div>
+        <span class="invoice-amount"></span>
+      </div>
+      <div class="invoice-pills"></div>
+      <p class="invoice-note"></p>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

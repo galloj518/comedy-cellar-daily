@@ -1,0 +1,6 @@
+artist,event_name,venue,borough,event_date,presale_date,face_value,current_market_price,venue_capacity,artist_popularity,social_buzz,scarcity,listing_velocity,source_reliability,market_depth,source_type,notes,realized_market_price
+Charli XCX,Brat Arena Night,Madison Square Garden,Manhattan,2025-10-21,2025-06-03,129,248,19800,93,97,77,88,74,83,public venue page,"Strong culture moment and fast-moving resale market.",286
+Fisher,Fisher Outdoor Set,Brooklyn Mirage,Brooklyn,2025-08-16,2025-04-09,89,172,6300,84,90,86,82,71,79,public venue page,"Mirage supply stayed tight into the event.",181
+Zach Bryan,Zach Bryan Stadium Night,MetLife Stadium,New Jersey,2025-07-19,2025-03-12,159,221,82500,95,92,54,76,68,88,public venue page,"Huge demand, but venue size capped upside.",209
+Hozier,Hozier Added Date,Forest Hills Stadium,Queens,2025-09-05,2025-05-20,99,168,13500,87,84,72,69,72,74,manual research,"Steady premium with broad audience support.",159
+John Summit,John Summit Two-Night Run,Brooklyn Navy Yard,Brooklyn,2025-09-27,2025-05-02,95,180,8000,89,94,78,87,69,77,public venue page,"Club-friendly inventory stayed thin.",194
