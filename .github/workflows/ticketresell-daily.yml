@@ -1,0 +1,52 @@
+name: TicketResell Daily
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "35 13 * * *"
+    - cron: "0 0 * * *"
+
+jobs:
+  sync-and-email:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: TicketResell
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Initialize database
+        run: python manage.py init-db
+
+      - name: Run TicketResell sync
+        run: python manage.py sync
+
+      - name: Send email digest
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+        run: python send_email_digest.py
+
+      - name: Upload TicketResell outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticketresell-latest
+          path: |
+            TicketResell/outputs/latest_email_digest.txt
+            TicketResell/outputs/presale_signals.json
+            TicketResell/outputs/presale_signals.md
+            TicketResell/outputs/latest_rankings.json
+            TicketResell/outputs/latest_watchlist.md
+            TicketResell/outputs/latest_telegram.txt
+            TicketResell/outputs/dashboard.html

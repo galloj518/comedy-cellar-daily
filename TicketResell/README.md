@@ -37,6 +37,7 @@ cd C:\Users\gallo\NewYork\TicketResell
 python manage.py init-db
 python manage.py sync
 python app_server.py
+python send_email_digest.py
 python main.py
 python discover_public_presales.py
 python track_presales.py
@@ -58,6 +59,7 @@ python evaluate.py
 - [track_presales.py](C:\Users\gallo\NewYork\TicketResell\track_presales.py): rumored vs verified presale tracker
 - [manage.py](C:\Users\gallo\NewYork\TicketResell\manage.py): unified operator CLI
 - [app_server.py](C:\Users\gallo\NewYork\TicketResell\app_server.py): local web app over the SQLite store
+- [send_email_digest.py](C:\Users\gallo\NewYork\TicketResell\send_email_digest.py): sends the generated digest over SMTP
 - [config/public_sources.json](C:\Users\gallo\NewYork\TicketResell\config\public_sources.json): configured public discovery sources
 - [config/rumored_presales.json](C:\Users\gallo\NewYork\TicketResell\config\rumored_presales.json): rumor/manual signal input
 - [data/ticketresell.db](C:\Users\gallo\NewYork\TicketResell\data\ticketresell.db): SQLite persistence after initialization
@@ -95,6 +97,7 @@ Score inputs are simple 0-100 style fields so you can tune them quickly without 
 ```powershell
 python manage.py sync
 python app_server.py
+python send_email_digest.py
 python main.py --min-conviction 70
 python main.py --borough Brooklyn --source-type "public venue page"
 python main.py --bankroll 2500 --max-tickets-per-event 2
@@ -126,3 +129,24 @@ It would still need:
 - more historical data for calibration
 - monitoring, logging, and deployment setup
 - legal/compliance review for target markets and data sources
+
+## GitHub Actions schedule
+
+The repository now includes [ticketresell-daily.yml](C:\Users\gallo\NewYork\.github\workflows\ticketresell-daily.yml), which runs twice daily at:
+
+- `13:35 UTC`
+- `00:00 UTC`
+
+That is:
+
+- `9:35 AM` and `8:00 PM` during Eastern Daylight Time
+- `8:35 AM` and `7:00 PM` during Eastern Standard Time
+
+Required GitHub repository secrets:
+
+- `SMTP_HOST`
+- `SMTP_PORT`
+- `SMTP_USERNAME`
+- `SMTP_PASSWORD`
+- `EMAIL_TO`
+- `EMAIL_FROM`
